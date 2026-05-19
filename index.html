@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Моя Панель Посилань</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --danger-color: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+
+        /* Форма додавання */
+        .form-container {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #334155;
+            background-color: #0f172a;
+            color: white;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Список сайтів */
+        .links-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .link-card {
+            background-color: var(--card-bg);
+            padding: 16px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        .link-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .link-info a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: block;
+        }
+
+        .link-info a:hover {
+            color: var(--accent-color);
+        }
+
+        .link-info span {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            word-break: break-all;
+        }
+
+        .delete-btn {
+            background-color: transparent;
+            color: #64748b;
+            border: none;
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 4px;
+            width: auto;
+            font-size: 0.9rem;
+        }
+
+        .delete-btn:hover {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #64748b;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Мої Проєкти та Сайти</h1>
+        </header>
+
+        <!-- Форма для додавання нового сайту -->
+        <div class="form-container">
+            <form id="add-link-form">
+                <div class="form-group">
+                    <label for="site-name">Назва сайту</label>
+                    <input type="text" id="site-name" placeholder="Наприклад: Мій крутий бот" required>
+                </div>
+                <div class="form-group">
+                    <label for="site-url">Посилання (URL)</label>
+                    <input type="url" id="site-url" placeholder="https://example.com" required>
+                </div>
+                <button type="submit">Додати сайт</button>
+            </form>
+        </div>
+
+        <!-- Сюди будуть виводитись додані сайти -->
+        <div class="links-list" id="links-container"></div>
+    </div>
+
+    <script>
+        // Елементи DOM
+        const form = document.getElementById('add-link-form');
+        const siteNameInput = document.getElementById('site-name');
+        const siteUrlInput = document.getElementById('site-url');
+        const linksContainer = document.getElementById('links-container');
+
+        // Завантаження сайтів з localStorage або створення порожнього масиву
+        let myLinks = JSON.parse(localStorage.getItem('mySavedLinks')) || [];
+
+        // Функція для відображення всіх сайтів на сторінці
+        function renderLinks() {
+            linksContainer.innerHTML = '';
+
+            if (myLinks.length === 0) {
+                linksContainer.innerHTML = '<p class="empty-message">Тут поки немає жодного сайту. Додай перший вище!</p>';
+                return;
+            }
+
+            myLinks.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'link-card';
+
+                card.innerHTML = `
+                    <div class="link-info">
+                        <a href="${item.url}" target="_blank">${item.name}</a>
+                        <span>${item.url}</span>
+                    </div>
+                    <button class="delete-btn" onclick="deleteLink(${index})">Видалити</button>
+                `;
+
+                linksContainer.appendChild(card);
+            });
+        }
+
+        // Обробник відправки форми (додавання нового сайту)
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); // Зупиняємо перезавантаження сторінки
+
+            const name = siteNameInput.value.trim();
+            let url = siteUrlInput.value.trim();
+
+            // Автоматично додаємо http://, якщо користувач забув протокол
+            if (!/^https?:\/\//i.test(url)) {
+                url = 'https://' + url;
+            }
+
+            // Додаємо новий об'єкт в масив
+            myLinks.push({ name: name, url: url });
+
+            // Зберігаємо оновлений масив у localStorage
+            localStorage.setItem('mySavedLinks', JSON.stringify(myLinks));
+
+            // Очищаємо поля вводу
+            siteNameInput.value = '';
+            siteUrlInput.value = '';
+
+            // Перемальовуємо список сайтів
+            renderLinks();
+        });
+
+        // Функція для видалення сайту
+        function deleteLink(index) {
+            // Видаляємо елемент з масиву за його індексом
+            myLinks.splice(index, 1);
+            
+            // Оновлюємо сховище
+            localStorage.setItem('mySavedLinks', JSON.stringify(myLinks));
+            
+            // Перемальовуємо список
+            renderLinks();
+        }
+
+        // Перший запуск при завантаженні сторінки
+        renderLinks();
+    </script>
+</body>
+</html>
